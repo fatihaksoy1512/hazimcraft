@@ -75,6 +75,7 @@ body.desktop #bMenu{display:flex}
   <div class="rowb"><button class="lg" data-l="ar">العربية</button><button class="lg" data-l="en">English</button><button class="lg" data-l="tr">Türkçe</button></div>
   <div id="help"></div>
 </div>
+<script>window.addEventListener("error",function(e){var d=document.getElementById("err")||document.body.appendChild(Object.assign(document.createElement("div"),{id:"err"}));d.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99;background:#900;color:#fff;font:12px monospace;padding:6px;direction:ltr";d.textContent="Error: "+(e.message||"")+" "+(e.filename||"").split("/").pop()+":"+(e.lineno||"")})</script>
 <script type="module" src="game.js"></script>
 </body>
 </html>
