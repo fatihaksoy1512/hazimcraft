@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#3b8f2f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HAZIM CRAFT">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>HAZIM CRAFT</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#87ceeb;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;pointer-events:none;direction:ltr;text-shadow:0 2px 0 rgba(0,0,0,.6)}
+#stats{top:calc(8px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));font-weight:800;font-size:16px;line-height:1.35;background:rgba(0,0,0,.35);padding:6px 10px;border-radius:8px}
+#stats b{color:#ffd84a}
+#comp{top:calc(8px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.35);padding:6px 10px;border-radius:8px;font-weight:800;font-size:15px}
+#arrow{display:inline-block;font-size:24px;color:#4de8ff;transition:transform .1s}
+#cross{top:50%;left:50%;width:22px;height:22px;margin:-11px 0 0 -11px}
+#cross:before,#cross:after{content:"";position:absolute;background:#fff;mix-blend-mode:difference}
+#cross:before{left:10px;top:0;width:2px;height:22px}#cross:after{top:10px;left:0;height:2px;width:22px}
+#toast{top:22%;left:0;right:0;text-align:center;font-size:24px;font-weight:900;opacity:0;transition:opacity .3s;color:#ffe45e}
+#hotbar{position:fixed;bottom:calc(8px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:4px;direction:ltr;background:rgba(0,0,0,.4);padding:4px;border-radius:8px}
+.slot{width:44px;height:44px;border:3px solid #555;background:#2228;border-radius:4px;padding:0;display:block}
+.slot.sel{border-color:#fff;background:#fff3}
+.slot canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
+.btn{position:fixed;width:74px;height:74px;border-radius:50%;border:3px solid #fff8;background:rgba(0,0,0,.35);color:#fff;font-size:30px;font-weight:900;display:flex;align-items:center;justify-content:center;direction:ltr}
+.btn:active,.btn.on{background:rgba(255,255,255,.35)}
+#bBreak{right:calc(24px + env(safe-area-inset-right));bottom:calc(80px + env(safe-area-inset-bottom));background:rgba(200,50,40,.5)}
+#bPlace{right:calc(108px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));background:rgba(50,140,60,.5)}
+#bJump{right:calc(24px + env(safe-area-inset-right));bottom:calc(170px + env(safe-area-inset-bottom))}
+#bMenu{top:calc(8px + env(safe-area-inset-top));left:50%;margin-left:-22px;width:44px;height:44px;font-size:20px}
+#joy{position:fixed;left:calc(30px + env(safe-area-inset-left));bottom:calc(40px + env(safe-area-inset-bottom));width:130px;height:130px;border-radius:50%;border:3px solid #fff6;background:rgba(0,0,0,.2)}
+#knob{position:absolute;left:35px;top:35px;width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.45)}
+body.desktop .btn,body.desktop #joy{display:none}
+body.desktop #bMenu{display:flex}
+#menu{position:fixed;inset:0;background:linear-gradient(#6cc3ef,#a9dd7b 60%,#6a4a2a);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;z-index:5;padding:12px;text-align:center;overflow:auto}
+#menu>:first-child{margin-top:auto}#menu>:last-child{margin-bottom:auto}
+@media (max-height:520px){#menu{gap:5px;padding:4px}.logo{font-size:min(8vh,36px);text-shadow:0 3px 0 #2d6a1f,0 5px 0 #1c4a12}.logo br{display:none}.big{font-size:18px;padding:7px 30px}.sec{font-size:14px;padding:5px 18px}#help{font-size:11px;padding:3px 10px;line-height:1.3;max-width:640px}#best{font-size:14px}.lg{padding:4px 12px;font-size:14px}}
+#menu.hide{display:none}
+.logo{font-family:"Courier New",monospace;font-weight:900;font-size:min(11vw,64px);letter-spacing:3px;color:#fff;text-shadow:0 4px 0 #2d6a1f,0 8px 0 #1c4a12,0 12px 12px rgba(0,0,0,.4);direction:ltr;line-height:1}
+.logo span{color:#4de8ff;text-shadow:0 4px 0 #0a7d8c,0 8px 0 #07525c,0 12px 12px rgba(0,0,0,.4)}
+.big{font-size:22px;font-weight:900;padding:12px 38px;border:0;border-radius:10px;background:#3fae2d;color:#fff;box-shadow:0 5px 0 #25781a;text-shadow:0 2px 0 #0004}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #25781a}
+.sec{background:#e0a02a;box-shadow:0 5px 0 #a8731a;font-size:16px;padding:8px 22px}
+.rowb{display:flex;gap:8px}.lg{padding:6px 14px;border:2px solid #fff;border-radius:8px;background:#0003;color:#fff;font-weight:800;font-size:16px}
+.lg.on{background:#fff;color:#235}
+#help{max-width:520px;font-size:15px;line-height:1.5;background:rgba(0,0,0,.3);padding:8px 14px;border-radius:10px}
+#best{font-weight:800;font-size:17px;color:#fff3a0;text-shadow:0 2px 0 #0006}
+#win{position:fixed;inset:0;z-index:6;display:none;background:rgba(0,0,0,.6);align-items:center;justify-content:center;flex-direction:column;gap:10px;font-size:26px;font-weight:900;text-align:center;padding:16px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud" id="stats"></div>
+<div class="hud" id="comp"><span id="arrow">➤</span><span id="dist"></span></div>
+<div class="hud" id="cross"></div>
+<div class="hud" id="toast"></div>
+<div id="joy"><div id="knob"></div></div>
+<div class="btn" id="bJump">▲</div>
+<div class="btn" id="bBreak">⛏</div>
+<div class="btn" id="bPlace">■</div>
+<div class="btn" id="bMenu">☰</div>
+<div id="hotbar"></div>
+<div id="win"><div id="winT"></div><button class="big" id="winB"></button></div>
+<div id="menu">
+  <div class="logo">HAZIM<br><span>CRAFT</span></div>
+  <div id="best"></div>
+  <button class="big" id="play"></button>
+  <div class="rowb"><button class="big sec" id="install" style="display:none"></button><button class="big sec" id="newg"></button></div>
+  <div class="rowb"><button class="lg" data-l="ar">العربية</button><button class="lg" data-l="en">English</button><button class="lg" data-l="tr">Türkçe</button></div>
+  <div id="help"></div>
+</div>
+<script type="module" src="game.js"></script>
+</body>
+</html>
