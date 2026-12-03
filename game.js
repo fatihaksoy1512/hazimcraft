@@ -137,8 +137,8 @@ const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x87ceeb);scene.fog=new THREE.Fog(0x87ceeb,24,56);
 const camera=new THREE.PerspectiveCamera(70,1,.05,120);camera.rotation.order='YXZ';
-function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
-addEventListener('resize',resize);resize();
+function resize(){const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,300));setTimeout(resize,500);resize();
 const mat=new THREE.MeshBasicMaterial({map:atlas.tex,vertexColors:true});
 const chunks=new Map();
 const FACES=[
@@ -357,7 +357,8 @@ function showMenu(){playing=false;save();applyLang();$('menu').classList.remove(
 async function startPlay(){
   $('menu').classList.add('hide');playing=true;
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}
-  if(touchDevice){try{await document.documentElement.requestFullscreen?.({navigationUI:'hide'});screen.orientation?.lock?.('landscape').catch(()=>{})}catch(e){}}
+  const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
+  if(touchDevice&&!standalone){try{const p=document.documentElement.requestFullscreen?.({navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{})}catch(e){}}
   hud();
 }
 function newGame(){
